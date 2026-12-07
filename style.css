@@ -1,0 +1,206 @@
+/* inkscape-devtools: a manual page, sibling of gimp-devtools(7), dressed
+   in the 2008-2009 Inkscape wiki skin: a grey menu column with bar-style
+   entries, the dark #404040 strip, green links, [edit]-style section
+   marks, grey-boxed code. The skin's bright green (#62c012) fails contrast
+   on white as text, so links use a darker green and the bright one is kept
+   for hovers and marks. System fonts only. */
+
+:root {
+  --ink: #000000;
+  --dim: #555555;
+  --green: #62c012;
+  --green-hover: #72c304;
+  --link: #3c7a00;
+  --link-visited: #4d6b1f;
+  --bar: #404040;
+  --menu: #e6e6e6;
+  --menu-head: #cfcfcf;
+  --rule: #999999;
+  --pre: #f6f6f6;
+  --sans: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+  --mono: "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #ffffff; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a:link { color: var(--link); font-weight: bold; text-decoration: none; }
+a:visited { color: var(--link-visited); font-weight: bold; text-decoration: none; }
+a:hover, a:focus { text-decoration: underline; }
+
+/* the strip across the top */
+.top {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rule);
+}
+.top .site {
+  flex: 0 0 220px;
+  padding: 0.9rem 1rem 0.8rem;
+  color: var(--ink);
+  font-weight: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.top .site b { display: block; }
+.top .site span { color: var(--link); font-weight: bold; font-size: 0.8rem; }
+.top .site:hover { text-decoration: none; }
+.top .tag {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 1.15rem 1.2rem;
+  border-left: 1px solid var(--rule);
+  font-size: 0.85rem;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* the menu column with its bar-style entries */
+nav.side {
+  flex: 0 0 220px;
+  padding: 0.6rem 0 2rem;
+}
+nav.side h4 {
+  margin: 0.6rem 0 0;
+  padding: 0.15rem 0;
+  text-align: center;
+  font-size: 0.85rem;
+  background: linear-gradient(#e2e2e2, var(--menu-head));
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #b4b4b4;
+}
+nav.side ul { list-style: none; margin: 0 8px 0 10px; padding: 0; }
+nav.side li a {
+  display: block;
+  background: var(--menu);
+  color: var(--dim);
+  font-weight: normal;
+  font-size: 0.82rem;
+  line-height: 20px;
+  padding-left: 10px;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+nav.side li a:hover, nav.side li a:focus {
+  background: var(--green-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+main {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 64rem;
+  padding: 0 2.2rem 3rem;
+  border-left: 1px solid var(--rule);
+}
+
+/* the dark strip of the old site, carrying the manual page header */
+.manhead, .manfoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.manhead {
+  background: var(--bar);
+  color: #efefef;
+  margin: 0 -2.2rem 1.4rem;
+  padding: 0.45rem 2.2rem;
+  font-weight: bold;
+}
+.manfoot {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding-top: 0.5rem;
+  color: var(--dim);
+}
+.manhead .mid, .manfoot .mid { text-align: center; }
+
+h1 { font-size: 1rem; margin: 0; font-weight: normal; }
+h1 .nm { font-family: var(--mono); font-weight: bold; }
+
+h2 {
+  font-size: 1.3rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  margin: 1.9rem 0 0.6rem;
+  border-bottom: 1px solid var(--ink);
+}
+h2 .sec { font-weight: normal; font-size: 1.05rem; color: var(--ink); }
+h2 .sec:hover { color: var(--link); text-decoration: none; }
+h3 { font-size: 1rem; margin: 1.3rem 0 0.3rem; }
+
+.sect { padding-left: 2rem; }
+.sect p { margin: 0.5rem 0 0.8rem; max-width: 70ch; }
+
+code { font-family: var(--mono); font-size: 0.9em; }
+i { font-style: italic; }
+
+.sect .synopsis { font-family: var(--mono); font-size: 0.92rem; margin: 0.2rem 0; padding-left: 4em; text-indent: -4em; }
+
+/* the wiki's table of contents box */
+.toc {
+  display: inline-block;
+  margin: 1.4rem 0 0.4rem 2rem;
+  padding: 0.4rem 1.4rem 0.5rem 0.9rem;
+  border: 1px solid #aaaaaa;
+  background: #f9f9f9;
+  font-size: 0.9rem;
+}
+.toc .toctitle { margin: 0 0 0.2rem; font-weight: bold; text-align: center; }
+.toc ol { margin: 0; padding-left: 1.6rem; }
+
+dl.tags dt { font-family: var(--mono); font-weight: bold; margin-top: 1rem; overflow-wrap: anywhere; }
+dl.tags dd { margin: 0.2rem 0 0 2.5rem; max-width: 70ch; }
+dl.tags dd p { margin: 0.3rem 0; }
+
+pre {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  background: var(--pre);
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.7rem;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0.5rem 0 1rem;
+}
+pre.quote { border-left: 4px solid var(--green); }
+
+ul.gotchas li { margin: 0.4rem 0; max-width: 70ch; }
+
+ul.seealso { list-style: none; padding: 0; margin: 0.4rem 0; }
+ul.seealso li { margin: 0.3rem 0; padding-left: 2em; text-indent: -2em; }
+ul.seealso .d { color: var(--dim); }
+
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .top { display: block; }
+  .top .site { display: block; padding: 0.7rem 1rem 0.3rem; }
+  .top .tag { border-left: 0; padding: 0 1rem 0.7rem; }
+  .layout { display: block; }
+  nav.side { padding: 0 0 0.6rem; border-bottom: 1px solid var(--rule); }
+  nav.side h4:last-of-type, nav.side ul:last-of-type { display: none; }
+  nav.side ul { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0.6rem; }
+  nav.side li a { padding: 0 0.5rem; }
+  main { padding: 0 1rem 2rem; border-left: 0; }
+  .manhead { margin: 0 -1rem 1.2rem; padding: 0.45rem 1rem; font-size: 0.75rem; }
+  .manhead .mid { display: none; }
+  .manfoot { font-size: 0.75rem; }
+  .sect { padding-left: 0.6rem; }
+  .toc { margin-left: 0.6rem; }
+  dl.tags dd { margin-left: 1rem; }
+  .sect .synopsis { padding-left: 2em; text-indent: -2em; }
+}

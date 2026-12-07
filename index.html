@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inkscape-devtools(7): helpers for Inkscape extension work and the Inkscape Flatpak</title>
+<meta name="description" content="Shell helpers for Inkscape extension work: give extensions in the Inkscape Flatpak the programs they call (typst, optipng, pdflatex, fig2dev) without opening the sandbox, install fixed copies of built-in extensions, and smoke-test Ink/Stitch.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="inkscape-devtools(7): helpers for Inkscape extension work">
+<meta property="og:description" content="Flatpak PATH for Inkscape extensions without opening the sandbox, fixed copies of built-in extensions, and an Ink/Stitch smoke test.">
+<meta property="og:url" content="https://sandbranch.github.io/inkscape-devtools/">
+<meta property="og:image" content="https://sandbranch.github.io/inkscape-devtools/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <a class="site" href="#name"><b>inkscape-devtools</b> <span>sandbranch</span></a>
+  <p class="tag">Helpers for Inkscape extension work.</p>
+</div>
+
+<div class="layout">
+
+<nav class="side" aria-label="Sections">
+  <h4>Sections</h4>
+  <ul>
+    <li><a href="#name">NAME</a></li>
+    <li><a href="#synopsis">SYNOPSIS</a></li>
+    <li><a href="#description">DESCRIPTION</a></li>
+    <li><a href="#commands">COMMANDS</a></li>
+    <li><a href="#environment">ENVIRONMENT</a></li>
+    <li><a href="#files">FILES</a></li>
+    <li><a href="#examples">EXAMPLES</a></li>
+    <li><a href="#notes">NOTES</a></li>
+    <li><a href="#install">INSTALLATION</a></li>
+    <li><a href="#see-also">SEE ALSO</a></li>
+    <li><a href="#bugs">BUGS</a></li>
+    <li><a href="#license">LICENSE</a></li>
+  </ul>
+  <h4>Elsewhere</h4>
+  <ul>
+    <li><a href="https://github.com/sandbranch/inkscape-devtools">Source</a></li>
+    <li><a href="https://github.com/sandbranch/inkscape-devtools/issues">Issues</a></li>
+    <li><a href="https://sandbranch.github.io/gimp-devtools/">gimp-devtools(7)</a></li>
+    <li><a href="https://wiki.inkscape.org/wiki/Extensions">Inkscape wiki: Extensions</a></li>
+  </ul>
+</nav>
+
+<main>
+  <header class="manhead">
+    <span>INKSCAPE-DEVTOOLS(7)</span>
+    <span class="mid">sandbranch Inkscape Manual</span>
+    <span>INKSCAPE-DEVTOOLS(7)</span>
+  </header>
+
+  <h2 id="name"><a class="sec" href="#name">[#]</a> NAME</h2>
+  <div class="sect">
+    <h1><span class="nm">inkscape-devtools</span>: helpers for Inkscape extension work, mainly for the Inkscape Flatpak</h1>
+    <p>Used for the sandbranch Inkscape extensions and forks; tested with
+    the Inkscape Flatpak (<code>org.inkscape.Inkscape</code>) 1.4.4.</p>
+  </div>
+
+  <div class="toc">
+    <p class="toctitle">Contents</p>
+    <ol>
+      <li><a href="#synopsis">SYNOPSIS</a></li>
+      <li><a href="#description">DESCRIPTION</a></li>
+      <li><a href="#commands">COMMANDS</a></li>
+      <li><a href="#environment">ENVIRONMENT</a></li>
+      <li><a href="#files">FILES</a></li>
+      <li><a href="#examples">EXAMPLES</a></li>
+      <li><a href="#notes">NOTES</a></li>
+      <li><a href="#install">INSTALLATION</a></li>
+      <li><a href="#see-also">SEE ALSO</a></li>
+    </ol>
+  </div>
+
+  <h2 id="synopsis"><a class="sec" href="#synopsis">[#]</a> SYNOPSIS</h2>
+  <div class="sect">
+    <p class="synopsis"><b>flatpak-path.sh</b></p>
+    <p class="synopsis"><b>flatpak-path.sh</b> <b>link</b> <i>PROGRAM</i></p>
+    <p class="synopsis"><b>flatpak-path.sh</b> <b>--undo</b></p>
+    <p class="synopsis"><b>install-fixed.sh</b> [<i>path to inkscape-extensions checkout</i>]</p>
+    <p class="synopsis"><b>install-fixed.sh</b> <b>--uninstall</b></p>
+    <p class="synopsis">[<b>PYTHON=</b><i>python</i>] <b>smoke/inkstitch/run.sh</b> [<b>--gui</b>]</p>
+  </div>
+
+  <h2 id="description"><a class="sec" href="#description">[#]</a> DESCRIPTION</h2>
+  <div class="sect">
+    <p>An Inkscape extension is a script that Inkscape runs, and many of the
+    built-in ones run other programs in turn. As the old ScriptingHOWTO on
+    the Inkscape wiki drew it:</p>
+<pre class="quote">(interpreter)? your_script (--param=value)* /path/to/input/SVGfile | inkscape</pre>
+    <p>Inside the Inkscape Flatpak those other programs are not there: the
+    sandbox's <code>PATH</code> is <code>/app/bin:/usr/bin</code>, so the
+    built-in Formula (typst), Formula (pdflatex), Optimized PNG output and
+    XFIG Input cannot find the programs they call. <b>flatpak-path.sh</b> fixes them by adding one
+    folder, <code>~/.local/share/inkscape-flatpak/bin</code>, to the
+    Flatpak's <code>PATH</code>. Only what is put there is visible, and the
+    sandbox stays closed.</p>
+    <p><b>install-fixed.sh</b> installs fixed copies of built-in extensions
+    until Inkscape ships the fixes, and <b>smoke/inkstitch/run.sh</b> checks
+    an installed Ink/Stitch release.</p>
+  </div>
+
+  <h2 id="commands"><a class="sec" href="#commands">[#]</a> COMMANDS</h2>
+  <div class="sect">
+    <dl class="tags">
+      <dt>flatpak-path.sh</dt>
+      <dd><p>Sets a user override on <code>org.inkscape.Inkscape</code> that
+      puts <code>~/.local/share/inkscape-flatpak/bin</code> (under
+      <code>$XDG_DATA_HOME</code>) on the Flatpak's <code>PATH</code>, then
+      fills the folder: it links <code>typst</code> (a static binary, runs as
+      is) and, if your system has them, <code>optipng</code>,
+      <code>pdflatex</code> and <code>fig2dev</code>, through the wrappers in
+      <code>host-wrappers/</code>. At the end it asks the Flatpak which of
+      the four it can now find.</p>
+      <p><b>link</b> <i>PROGRAM</i> adds a static program to the folder.
+      <b>--undo</b> removes only the <code>PATH</code> line from the
+      override file and keeps the folder. (<code>flatpak override
+      --unset-env=PATH</code> would instead unset <code>PATH</code> inside
+      the sandbox.)</p>
+      <p>Run it again after installing TeX fonts.</p></dd>
+
+      <dt>host-wrappers/host-run</dt>
+      <dd><p>Runs the host's own program inside the sandbox, with the host's
+      loader and libraries: the host's <code>/usr</code> is visible at
+      <code>/run/host/usr</code>. Used through links named after the
+      program (<code>optipng</code>, <code>fig2dev</code>).</p></dd>
+
+      <dt>host-wrappers/host-tex</dt>
+      <dd><p>The same for the host's TeX Live (<code>pdflatex</code>,
+      <code>kpsewhich</code>). It points TeX's trees at
+      <code>/run/host</code>, and since the sandbox cannot see the host's
+      <code>/var</code>, where the prebuilt formats are, it builds
+      pdflatex's format in a folder of its own and rebuilds it when the
+      host's pdfTeX is newer. Debian's <code>ls-R</code> file indexes hold
+      absolute <code>/usr</code> paths that do not exist inside, so the
+      trees are searched directly. <b>flatpak-path.sh</b> copies the font
+      maps in.</p></dd>
+
+      <dt>install-fixed.sh</dt>
+      <dd><p>Installs fixed copies of built-in extensions from our branches
+      of <a href="https://gitlab.com/inkscape/extensions">inkscape/extensions</a>
+      into your extensions folder (the Flatpak's, if the Inkscape Flatpak
+      is installed). A user extension with the same id as a built-in one is
+      ignored (checked with 1.4.4), so each copy gets an
+      <code>org.sandbranch</code> id and ", fixed" in its menu name.
+      Current fixes:</p>
+      <ul>
+        <li><b>Formula (typst)</b>: with typst 0.15 every glyph landed on
+        the same spot (branch <code>typst-formula-glyphs</code>).</li>
+      </ul>
+      <p><b>--uninstall</b> removes the copies.</p></dd>
+
+      <dt>smoke/inkstitch/run.sh</dt>
+      <dd><p>Checks an installed Ink/Stitch release (native Inkscape):
+      exports mm, px and scaled test drawings to DST and PES and reads them
+      back with pystitch (stitch counts, 60 x 50 mm extents), runs the
+      Stitch Plan Preview, including the 600 dpi raster mode, and with
+      <b>--gui</b> screenshots the simulator and params dialogs under Xvfb.
+      The screenshots only show that those wxPython dialogs start and draw,
+      not that they behave.</p></dd>
+    </dl>
+  </div>
+
+  <h2 id="environment"><a class="sec" href="#environment">[#]</a> ENVIRONMENT</h2>
+  <div class="sect">
+    <dl class="tags">
+      <dt>XDG_DATA_HOME</dt>
+      <dd>Where <b>flatpak-path.sh</b> makes its folder of links:
+      <code>$XDG_DATA_HOME/inkscape-flatpak/bin</code>, by default
+      <code>~/.local/share/inkscape-flatpak/bin</code>.</dd>
+      <dt>XDG_CONFIG_HOME</dt>
+      <dd>For a native Inkscape, <b>install-fixed.sh</b> installs into
+      <code>$XDG_CONFIG_HOME/inkscape/extensions</code>.</dd>
+      <dt>PYTHON</dt>
+      <dd>The Python with pystitch that <b>smoke/inkstitch/run.sh</b> reads
+      the embroidery files with (default <code>python3</code>).</dd>
+      <dt>INKSTITCH_BIN, OUT</dt>
+      <dd>The Ink/Stitch binary to test (default
+      <code>~/.config/inkscape/extensions/inkstitch/bin/inkstitch</code>) and
+      the output folder (default: a new temporary one).</dd>
+    </dl>
+  </div>
+
+  <h2 id="files"><a class="sec" href="#files">[#]</a> FILES</h2>
+  <div class="sect">
+    <dl class="tags">
+      <dt>~/.local/share/inkscape-flatpak/bin</dt>
+      <dd>The folder of links on the Flatpak's <code>PATH</code>.</dd>
+      <dt>~/.local/share/flatpak/overrides/org.inkscape.Inkscape</dt>
+      <dd>The user override file holding the <code>PATH</code> line.</dd>
+      <dt>~/.var/app/org.inkscape.Inkscape/data/inkscape-flatpak/texmf-var</dt>
+      <dd>pdflatex's format and the copied font maps, as the sandbox sees
+      them.</dd>
+      <dt>~/.var/app/org.inkscape.Inkscape/config/inkscape/extensions</dt>
+      <dd>The Flatpak's user extensions folder, where
+      <b>install-fixed.sh</b> puts its copies when the Flatpak is installed.</dd>
+      <dt>docs/</dt>
+      <dd>The shared briefs used to test and fix third-party extensions, and
+      to merge MightyScape's copies into our forks.</dd>
+    </dl>
+  </div>
+
+  <h2 id="examples"><a class="sec" href="#examples">[#]</a> EXAMPLES</h2>
+  <div class="sect">
+    <p>Give the Flatpak typst, optipng, pdflatex and fig2dev, then take it
+    away again:</p>
+<pre class="ex">./flatpak-path.sh
+./flatpak-path.sh --undo</pre>
+    <p>Add one more static program to the folder:</p>
+<pre class="ex">./flatpak-path.sh link typst</pre>
+    <p>Install the fixed Formula (typst), from a checkout of
+    inkscape/extensions with our branches next to inkscape-devtools:</p>
+<pre class="ex">./install-fixed.sh ../inkscape-extensions
+./install-fixed.sh --uninstall</pre>
+    <p>Smoke-test Ink/Stitch with a throwaway Python that has pystitch:</p>
+<pre class="ex">python3 -m venv v &amp;&amp; v/bin/pip install pystitch
+PYTHON=$PWD/v/bin/python smoke/inkstitch/run.sh --gui</pre>
+  </div>
+
+  <h2 id="notes"><a class="sec" href="#notes">[#]</a> NOTES</h2>
+  <div class="sect">
+    <p>Facts about the Inkscape Flatpak these scripts rely on (checked
+    2026-11-18): <code>filesystems=host</code>, but a private
+    <code>/tmp</code>; no USB or serial devices; <code>PATH</code> inside is
+    <code>/app/bin:/usr/bin</code>; a static binary like typst runs
+    inside.</p>
+    <p>Inkscape 1.x gotchas met while reviving old extensions (from
+    <code>docs/overnight-brief.md</code>):</p>
+    <ul class="gotchas">
+      <li><code>svg.unittouu</code> ignores the viewBox. Real px per user
+      unit is <code>svg.scale</code>; for mm use
+      <code>svg.viewport_to_unit("1mm")</code>. Inkscape 1.x makes new
+      documents in mm (A4, 1 user unit = 1 mm = 3.78 px), so test every
+      geometry extension in three documents: mm, px (no viewBox) and a
+      scaled one (2 mm per user unit).</li>
+      <li>In .inx files, the <code>&lt;dependency&gt;inkex.py&lt;/dependency&gt;</code>
+      line stops an extension loading since 1.0; <code>_name</code> and
+      <code>_gui-text</code> became <code>name</code> and
+      <code>gui-text</code>; <code>boolean</code> became <code>bool</code>;
+      <code>description</code> became <code>label</code>.</li>
+      <li>inkex <code>BoundingBox</code> union is <code>+</code>, not
+      <code>|</code>. Text bounding boxes are unreliable when user units are
+      not px.</li>
+      <li>Python 3.14's argparse rejects a bare <code>%</code> in help
+      strings.</li>
+      <li>From the command line extensions get no selection; run one with
+      <code>inkscape in.svg --actions="&lt;inx id&gt;.noprefs;export-filename:out.svg;export-do"</code>,
+      and wrap parallel runs in <code>dbus-run-session -- inkscape ...</code>
+      or they render nothing.</li>
+    </ul>
+  </div>
+
+  <h2 id="install"><a class="sec" href="#install">[#]</a> INSTALLATION</h2>
+  <div class="sect">
+    <p>There are no releases: use it from a git clone, next to the
+    extension repositories you work on.</p>
+<pre class="ex">git clone https://github.com/sandbranch/inkscape-devtools.git</pre>
+    <dl class="tags">
+      <dt>A POSIX shell and flatpak</dt>
+      <dd>For <b>flatpak-path.sh</b>: the Inkscape Flatpak
+      (<code>org.inkscape.Inkscape</code>, tested with 1.4.4). The host
+      wrappers run x86-64 Debian or Ubuntu programs (<code>optipng</code>,
+      <code>fig2dev</code>, TeX Live's <code>pdflatex</code>) where the
+      host has them; <code>typst</code> is taken from your
+      <code>PATH</code> or <code>~/.local/bin</code>.</dd>
+      <dt>git</dt>
+      <dd>For <b>install-fixed.sh</b>, which reads the fixed files from
+      branches of an inkscape/extensions checkout.</dd>
+      <dt>Native Inkscape, pystitch, Xvfb</dt>
+      <dd>For <b>smoke/inkstitch/run.sh</b>; Xvfb only with
+      <b>--gui</b>.</dd>
+    </dl>
+  </div>
+
+  <h2 id="see-also"><a class="sec" href="#see-also">[#]</a> SEE ALSO</h2>
+  <div class="sect">
+    <p><a href="https://sandbranch.github.io/gimp-devtools/">gimp-devtools(7)</a>,
+    the same kind of helpers for the GIMP 3 plug-ins.</p>
+    <h3>Our Inkscape extensions</h3>
+    <ul class="seealso">
+      <li><a href="https://sandbranch.github.io/inkscape-halftone/">inkscape-halftone</a><span class="d">: Halftone and dither for Inkscape: error diffusion, Bayer, screens, vector dots and lines, for laser engraving</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-scalebar/">inkscape-scalebar</a><span class="d">: Calibrated scale bars on microscope images in Inkscape: reads OME-TIFF, ImageJ, FEI, Zeiss, DigitalMicrograph and JEOL metadata</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-xcf-export/">inkscape-xcf-export</a><span class="d">: Save Inkscape drawings as layered GIMP XCF files, without GIMP: works with GIMP 3, also from the Inkscape Flatpak</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-gimp-link/">inkscape-gimp-link</a><span class="d">: Edit images of an Inkscape drawing in GIMP and send them back, keeping GIMP's layers</span></li>
+    </ul>
+    <h3>Extensions we carry on for Inkscape 1.4</h3>
+    <ul class="seealso">
+      <li><a href="https://sandbranch.github.io/inkscape-applytransforms/">inkscape-applytransforms</a><span class="d">: removes all matrix transforms by applying them recursively to shapes (fork of Klowner/inkscape-applytransforms)</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-jigsaw/">inkscape-jigsaw</a><span class="d">: jigsaw shaped pieces (fork of Neon22/inkscape-jigsaw)</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-raytracing/">inkscape-raytracing</a><span class="d">: optical diagrams (fork of damienBloch/inkscape-raytracing)</span></li>
+      <li><a href="https://sandbranch.github.io/inkscape-svg2fcsketch/">inkscape-svg2fcsketch</a><span class="d">: Inkscape SVG to a FreeCAD sketch (fork of jnweiger/inkscape-svg2fcsketch)</span></li>
+      <li><a href="https://github.com/sandbranch/inkscape-paths2openscad">inkscape-paths2openscad</a><span class="d">: simple 2.5D objects for OpenSCAD (fork of fablabnbg/inkscape-paths2openscad)</span></li>
+      <li><a href="https://github.com/sandbranch/inkscape-chain-paths">inkscape-chain-paths</a><span class="d">: longer continuous paths from shorter segments (fork of fablabnbg/inkscape-chain-paths)</span></li>
+      <li><a href="https://github.com/sandbranch/inkscapeDimensions">inkscapeDimensions</a>,
+      <a href="https://github.com/sandbranch/inkscapeLogicGates">inkscapeLogicGates</a>,
+      <a href="https://github.com/sandbranch/inkscapeCircuitSymbols">inkscapeCircuitSymbols</a>,
+      <a href="https://github.com/sandbranch/inkscapeMadeEasy">inkscapeMadeEasy</a><span class="d">: dimension annotations, logic gates, circuit symbols and the helper modules they share (forks of fsmMLK's extensions)</span></li>
+    </ul>
+    <p>And upstream: the <a href="https://wiki.inkscape.org/wiki/Extensions">extension
+    pages of the Inkscape wiki</a>, and
+    <a href="https://gitlab.com/inkscape/extensions">inkscape/extensions</a>.</p>
+  </div>
+
+  <h2 id="bugs"><a class="sec" href="#bugs">[#]</a> BUGS</h2>
+  <div class="sect">
+    <p>Report them at
+    <a href="https://github.com/sandbranch/inkscape-devtools/issues">github.com/sandbranch/inkscape-devtools/issues</a>.
+    The source is at
+    <a href="https://github.com/sandbranch/inkscape-devtools">github.com/sandbranch/inkscape-devtools</a>.</p>
+  </div>
+
+  <h2 id="license"><a class="sec" href="#license">[#]</a> LICENSE</h2>
+  <div class="sect">
+    <p>GPL version 3 or later
+    (<a href="https://github.com/sandbranch/inkscape-devtools/blob/main/COPYING">COPYING</a>).
+    Written by David for the sandbranch Inkscape work. It drives
+    <a href="https://inkscape.org/">Inkscape</a>, Flatpak, TeX Live and
+    Ink/Stitch; it does not include them.</p>
+  </div>
+
+  <footer class="manfoot">
+    <span>sandbranch</span>
+    <span class="mid">2026-11-27</span>
+    <span>INKSCAPE-DEVTOOLS(7)</span>
+  </footer>
+</main>
+</div>
+</body>
+</html>
